@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:limbo_ui_flutter/src/components/image/limbo_network_image.dart';
 import 'package:limbo_ui_flutter/src/components/misc/limbo_favorite_button.dart';
 import 'package:limbo_ui_flutter/src/components/motion/limbo_pressable.dart';
+import 'package:limbo_ui_flutter/src/core/limbo_colors.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_configuration.dart';
+import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
 
 /// Data model for a product displayed in [LimboItemCard].
 class LimboItemData {
@@ -21,6 +23,12 @@ class LimboItemData {
   final double discount; // fraction off (0.15 = 15% off); 0.0 = none
   final List<Map<String, dynamic>> colors; // {'color': Color, 'label': String}
 
+  /// Shows the "Envío gratis" tag.
+  final bool freeShipping;
+
+  /// Shows the "Nuevo" tag.
+  final bool isNew;
+
   const LimboItemData({
     this.id,
     this.isFavorite = false,
@@ -31,14 +39,16 @@ class LimboItemData {
     required this.price,
     this.discount = 0.0,
     this.colors = const [],
+    this.freeShipping = false,
+    this.isNew = false,
   }) : assert(
           image != null || imageUrl != null,
           'LimboItemData needs image or imageUrl',
         );
 }
 
-/// An e-commerce product card matching Limbo 2024 Figma specs.
-/// Shows image, brand, name, price, and color swatches.
+/// E-commerce product card: image with the available colours over it, name,
+/// store, final price with its discount, and shipping / novelty tags.
 ///
 /// ```dart
 /// LimboItemCard(
@@ -58,7 +68,7 @@ class LimboItemCard extends StatelessWidget {
   /// When set, a heart toggle is overlaid on the image.
   final VoidCallback? onFavoriteToggle;
 
-  static const double _radius = 6.0;
+  static const double _radius = 12.0;
 
   const LimboItemCard({
     super.key,
@@ -115,6 +125,12 @@ class LimboItemCard extends StatelessWidget {
                             ),
                           ),
                   ),
+                  if (item.colors.isNotEmpty)
+                    Positioned(
+                      left: 8,
+                      bottom: 8,
+                      child: _ColorSwatches(colors: item.colors),
+                    ),
                   if (onFavoriteToggle != null)
                     Positioned(
                       top: 8,
@@ -127,182 +143,233 @@ class LimboItemCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            // Store Name
-            if (item.storeName.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  item.storeName,
-                  style: LimboConfiguration().textStyle(const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  )),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            const SizedBox(height: 2),
-            // Product Name
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                item.productName,
-                style: LimboConfiguration().textStyle(const TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF555555),
-                )),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              padding: const EdgeInsets.all(10),
+              child: _Details(item: item),
             ),
-            const SizedBox(height: 4),
-            // Pricing
-            if (item.discount == 0.0)
-              _PriceDisplay(price: item.price)
-            else
-              _DiscountedPriceDisplay(item: item),
-            const SizedBox(height: 4),
-            // Vendor
-            if (item.storeName.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text.rich(
-                  TextSpan(
-                    text: 'Vendido por ',
-                    children: [
-                      TextSpan(
-                        text: item.storeName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                  style: LimboConfiguration().textStyle(const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF828282),
-                  )),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Details extends StatelessWidget {
+  final LimboItemData item;
+
+  static const double _nameSize = 13;
+  static const double _storeSize = 11;
+  static const double _lineHeight = 1.25;
+
+  const _Details({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasTags = item.freeShipping || item.isNew;
+    final scaler = MediaQuery.textScalerOf(context);
+    // Room for a one-line name plus the tags row, so neighbouring cards stay
+    // aligned whether they have tags or not.
+    final minHeight = _lineHeight *
+            (scaler.scale(_nameSize) +
+                scaler.scale(_storeSize) +
+                scaler.scale(_Price.size) +
+                scaler.scale(_Tag.size)) +
+        _Tag.verticalPadding * 2 +
+        12;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            item.productName,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: LimboConfiguration().textStyle(TextStyle(
+              fontSize: _nameSize,
+              height: _lineHeight,
+              fontWeight: FontWeight.w500,
+              color: LimboColors.black,
+            )),
+          ),
+          if (item.storeName.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              item.storeName.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: LimboConfiguration().textStyle(TextStyle(
+                fontSize: _storeSize,
+                height: _lineHeight,
+                fontWeight: FontWeight.w700,
+                color: LimboColors.black,
+              )),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: _Price(price: item.price * (1 - item.discount)),
                 ),
               ),
-            // Colors
-            if (item.colors.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: _ColorSwatches(colors: item.colors),
-              ),
+              if (item.discount > 0) ...[
+                const SizedBox(width: 8),
+                _Tag(
+                  label: '${(item.discount * 100).round()}% OFF',
+                  color: Colors.white,
+                  background: LimboColors.primary,
+                ),
+              ],
             ],
-            const SizedBox(height: 10),
+          ),
+          if (hasTags) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                if (item.freeShipping)
+                  const _Tag(
+                    label: 'Envío gratis',
+                    color: Color(0xFF12813A),
+                    background: Color(0xFFD3F8DF),
+                  ),
+                if (item.isNew)
+                  const _Tag(
+                    label: 'Nuevo',
+                    color: Color(0xFF333333),
+                    background: Color(0xFFE6E7EB),
+                  ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Read-only swatches listing the colours a product comes in. They are
-/// informative only: picking a colour happens on the product page.
-class _ColorSwatches extends StatelessWidget {
-  final List<Map<String, dynamic>> colors;
+class _Tag extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color background;
 
-  static const int _maxVisible = 5;
+  static const double size = 11;
+  static const double verticalPadding = 2;
 
-  const _ColorSwatches({required this.colors});
+  const _Tag({
+    required this.label,
+    required this.color,
+    required this.background,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final visible = colors.take(_maxVisible).toList();
-    final hidden = colors.length - visible.length;
-
-    return Semantics(
-      label: 'Colores: ${colors.map((c) => c['label']).join(', ')}',
-      child: ExcludeSemantics(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final c in visible)
-              Container(
-                width: 14,
-                height: 14,
-                margin: const EdgeInsets.only(right: 6),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: c['color'] as Color,
-                  border: Border.all(color: const Color(0xFFDDDDDD)),
-                ),
-              ),
-            if (hidden > 0)
-              Text(
-                '+$hidden',
-                style: LimboConfiguration().textStyle(const TextStyle(
-                  fontSize: 10,
-                  color: Color(0xFF828282),
-                )),
-              ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 6,
+        vertical: verticalPadding,
       ),
-    );
-  }
-}
-
-class _PriceDisplay extends StatelessWidget {
-  final double price;
-  const _PriceDisplay({required this.price});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(5),
+      ),
       child: Text(
-        'S/.${price.toStringAsFixed(2)}',
-        style: LimboConfiguration().textStyle(const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFFE60000), // Figma red
+        label,
+        style: LimboConfiguration().textStyle(TextStyle(
+          fontSize: size,
+          height: _Details._lineHeight,
+          fontWeight: FontWeight.w600,
+          color: color,
         )),
       ),
     );
   }
 }
 
-class _DiscountedPriceDisplay extends StatelessWidget {
-  final LimboItemData item;
-  const _DiscountedPriceDisplay({required this.item});
+/// Final price with small cents: S/ 139.90.
+class _Price extends StatelessWidget {
+  final double price;
+
+  static const double size = 17;
+
+  const _Price({required this.price});
 
   @override
   Widget build(BuildContext context) {
-    final discounted = item.price * (1 - item.discount);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+    final parts = price.toStringAsFixed(2).split('.');
+    return Text.rich(
+      TextSpan(
+        text: 'S/ ${parts[0]}',
         children: [
-          Text(
-            'S/.${discounted.toStringAsFixed(2)}',
-            style: LimboConfiguration().textStyle(const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFE60000),
-            )),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'S/.${item.price.toStringAsFixed(2)}',
-            style: LimboConfiguration().textStyle(const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF999999),
-              decoration: TextDecoration.lineThrough,
-            )),
-          ),
+          TextSpan(text: '.${parts[1]}', style: const TextStyle(fontSize: 12)),
         ],
+      ),
+      maxLines: 1,
+      style: LimboConfiguration().textStyle(TextStyle(
+        fontSize: size,
+        height: _Details._lineHeight,
+        fontWeight: FontWeight.w700,
+        color: LimboColors.black,
+      )),
+    );
+  }
+}
+
+/// Read-only swatches listing the colours a product comes in, stacked over the
+/// image. With more than three, the total goes on top of the first two. They
+/// are informative only: picking a colour happens on the product page.
+class _ColorSwatches extends StatelessWidget {
+  final List<Map<String, dynamic>> colors;
+
+  static const int _maxVisible = 3;
+
+  const _ColorSwatches({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final overflows = colors.length > _maxVisible;
+    final visible = colors.take(overflows ? _maxVisible - 1 : _maxVisible);
+
+    return Semantics(
+      label: 'Colores: ${colors.map((c) => c['label']).join(', ')}',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(LimboTokens.rPill),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [
+              if (overflows)
+                Text(
+                  '${colors.length}',
+                  style: LimboConfiguration().textStyle(const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  )),
+                ),
+              for (final c in visible)
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: c['color'] as Color,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

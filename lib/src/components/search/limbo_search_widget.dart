@@ -106,31 +106,24 @@ class _LimboSearchWidgetState extends State<LimboSearchWidget> {
       builder: (context, controller) {
         return SearchBar(
           controller: controller,
-          // Fixed height so the trailing button fills the bar edge to edge.
           constraints: const BoxConstraints(
             minHeight: _barHeight,
             maxHeight: _barHeight,
           ),
-          padding: const WidgetStatePropertyAll(EdgeInsets.only(left: 16)),
-          backgroundColor:
-              WidgetStatePropertyAll(LimboColors.backgroundObject),
-          elevation: const WidgetStatePropertyAll(0),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.only(left: 8, right: 20),
+          ),
+          backgroundColor: WidgetStatePropertyAll(LimboColors.white),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shadowColor: WidgetStatePropertyAll(
+            Colors.black.withValues(alpha: 0.3),
+          ),
+          elevation: const WidgetStatePropertyAll(4),
           hintText: widget.hintText,
           hintStyle: WidgetStatePropertyAll(
-              TextStyle(color: LimboColors.icons)),
+              TextStyle(color: LimboColors.textSecondary)),
           trailing: [
-            Container(
-              width: 56,
-              height: _barHeight,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: LimboColors.black,
-                borderRadius: const BorderRadius.horizontal(
-                  right: Radius.circular(_barHeight / 2),
-                ),
-              ),
-              child: const Icon(Icons.search, color: Colors.white, size: 26),
-            ),
+            Icon(Icons.search, color: LimboColors.black, size: 26),
           ],
           onTap: () => controller.openView(),
         );

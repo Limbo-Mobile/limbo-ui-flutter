@@ -12,7 +12,7 @@ import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
 ///   items: myItems,
 ///   onItemTap: (item) => context.push('/details', extra: item),
 ///   crossAxisCount: 2,
-///   itemHeight: 320,
+///   itemHeight: 290,
 /// )
 /// ```
 class LimboItemsGrid extends StatelessWidget {
@@ -31,15 +31,18 @@ class LimboItemsGrid extends StatelessWidget {
   /// Skeleton cards appended after the items, e.g. while more are loading.
   final int placeholderCount;
 
+  static const double defaultItemHeight = 290;
+  static const double defaultSpacing = 8;
+
   const LimboItemsGrid({
     super.key,
     required this.items,
     this.onItemTap,
     this.onFavoriteToggle,
     this.crossAxisCount = 2,
-    this.mainAxisSpacing = 10,
-    this.crossAxisSpacing = 10,
-    this.itemHeight = 320,
+    this.mainAxisSpacing = defaultSpacing,
+    this.crossAxisSpacing = defaultSpacing,
+    this.itemHeight = defaultItemHeight,
     this.padding = const EdgeInsets.symmetric(vertical: 10),
     this.physics,
     this.placeholderCount = 0,
