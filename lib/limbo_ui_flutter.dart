@@ -20,6 +20,7 @@ export 'src/components/button/limbo_category_button.dart';
 export 'src/components/button/limbo_category_card.dart';
 export 'src/components/button/limbo_back_button.dart';
 export 'src/components/button/limbo_category_circle.dart';
+export 'src/components/button/limbo_category_tile.dart';
 export 'src/components/button/limbo_social_button.dart';
 
 // ── Navigation ────────────────────────────────────────────────────────────────

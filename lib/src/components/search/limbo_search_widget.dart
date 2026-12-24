@@ -14,6 +14,9 @@ class LimboSearchWidget extends StatefulWidget {
   final VoidCallback? onBack;
   final String hintText;
 
+  /// Shows a round search button instead of the bar, e.g. in a page header.
+  final bool compact;
+
   /// Fires on every text change so the host can fetch remote suggestions
   /// (debounce on the host side) and feed them back through [allProducts].
   final ValueChanged<String>? onQueryChanged;
@@ -27,6 +30,7 @@ class LimboSearchWidget extends StatefulWidget {
     this.onBack,
     this.hintText = '¿Qué estás buscando?',
     this.onQueryChanged,
+    this.compact = false,
   });
 
   @override
@@ -104,6 +108,18 @@ class _LimboSearchWidgetState extends State<LimboSearchWidget> {
       ),
       viewOnSubmitted: _handleSearch,
       builder: (context, controller) {
+        if (widget.compact) {
+          return IconButton(
+            tooltip: 'Buscar',
+            onPressed: () => controller.openView(),
+            style: IconButton.styleFrom(
+              backgroundColor: LimboColors.white,
+              fixedSize: const Size.square(_barHeight),
+              side: BorderSide(color: LimboColors.lightGray),
+            ),
+            icon: Icon(Icons.search, color: LimboColors.black, size: 26),
+          );
+        }
         return SearchBar(
           controller: controller,
           constraints: const BoxConstraints(
