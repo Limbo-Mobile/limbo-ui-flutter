@@ -12,7 +12,7 @@ class LimboBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      icon: Icon(Icons.arrow_back, color: LimboColors.primary),
+      icon: Icon(Icons.arrow_back, color: LimboColors.black),
       onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     );
   }

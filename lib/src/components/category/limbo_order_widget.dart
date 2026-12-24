@@ -129,7 +129,7 @@ class _OptionRow extends StatelessWidget {
               child: Icon(
                 option.icon,
                 size: 30,
-                color: isSelected ? LimboColors.primary : LimboColors.black,
+                color: isSelected ? LimboColors.black : LimboColors.black,
               ),
             ),
             const SizedBox(width: LimboTokens.s16),
@@ -148,7 +148,7 @@ class _OptionRow extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? LimboColors.primary : LimboColors.gray,
+                  color: isSelected ? LimboColors.black : LimboColors.gray,
                   width: 1.5,
                 ),
               ),
@@ -158,7 +158,7 @@ class _OptionRow extends StatelessWidget {
                 width: isSelected ? 10 : 0,
                 height: isSelected ? 10 : 0,
                 decoration: BoxDecoration(
-                  color: LimboColors.primary,
+                  color: LimboColors.black,
                   shape: BoxShape.circle,
                 ),
               ),

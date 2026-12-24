@@ -197,7 +197,7 @@ class _UploadingTile extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(strokeWidth: 2.5, color: LimboColors.primary),
+        child: CircularProgressIndicator(strokeWidth: 2.5, color: LimboColors.darkerText),
       ),
     );
   }
@@ -222,7 +222,7 @@ class _AddTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(LimboTokens.rSmall + 2),
           border: Border.all(color: LimboTokens.hairline),
         ),
-        child: Icon(Icons.add_a_photo_outlined, color: LimboColors.primary, size: 26),
+        child: Icon(Icons.add_a_photo_outlined, color: LimboColors.darkerText, size: 26),
       ),
     );
   }

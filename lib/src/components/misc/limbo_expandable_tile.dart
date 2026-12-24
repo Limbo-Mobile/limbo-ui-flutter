@@ -48,7 +48,7 @@ class _LimboExpandableTileState extends State<LimboExpandableTile> {
             padding: const EdgeInsets.symmetric(vertical: LimboTokens.s12),
             child: Row(
               children: [
-                Icon(widget.icon, color: LimboColors.primary, size: 22),
+                Icon(widget.icon, color: LimboColors.black, size: 22),
                 const SizedBox(width: LimboTokens.s12),
                 Expanded(
                   child: Text(widget.label, style: LimboTypography.headingSmall),

@@ -124,7 +124,7 @@ class _LimboSearchWidgetState extends State<LimboSearchWidget> {
               height: _barHeight,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: LimboColors.primary,
+                color: LimboColors.black,
                 borderRadius: const BorderRadius.horizontal(
                   right: Radius.circular(_barHeight / 2),
                 ),
@@ -157,7 +157,7 @@ class _LimboSearchWidgetState extends State<LimboSearchWidget> {
       viewLeading: IconButton(
         icon: Container(
           decoration: BoxDecoration(
-            color: LimboColors.primary,
+            color: LimboColors.black,
             shape: BoxShape.circle,
           ),
           padding: const EdgeInsets.all(8),
@@ -169,7 +169,7 @@ class _LimboSearchWidgetState extends State<LimboSearchWidget> {
         Container(
           margin: const EdgeInsets.only(right: 16),
           decoration: BoxDecoration(
-            color: LimboColors.primary,
+            color: LimboColors.black,
             borderRadius: const BorderRadius.all(Radius.circular(10)),
           ),
           child: IconButton(

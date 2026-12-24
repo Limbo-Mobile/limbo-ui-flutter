@@ -87,7 +87,7 @@ class LimboFormField extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(right: BorderSide(color: LimboColors.gray)),
           ),
-          child: Icon(icon, color: LimboColors.primary),
+          child: Icon(icon, color: LimboColors.black),
         ),
       ),
       onTap: onTap,

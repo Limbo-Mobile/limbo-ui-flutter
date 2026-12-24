@@ -39,14 +39,14 @@ class LimboCategoryCircle extends StatelessWidget {
     final url = imageUrl;
     final initial = label.trim().isEmpty ? '' : label.trim()[0].toUpperCase();
     final placeholder = ColoredBox(
-      color: LimboTokens.brandWash,
+      color: LimboColors.backgroundObject,
       child: Center(
         child: Text(
           initial,
           style: LimboConfiguration().textStyle(TextStyle(
             fontSize: size * 0.38,
             fontWeight: FontWeight.w700,
-            color: LimboColors.primary.withValues(alpha: 0.7),
+            color: LimboColors.darkerText,
           )),
         ),
       ),
@@ -76,7 +76,7 @@ class LimboCategoryCircle extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? LimboColors.primary : Colors.transparent,
+                    color: selected ? LimboColors.black : Colors.transparent,
                     width: 2,
                   ),
                 ),
@@ -103,7 +103,7 @@ class LimboCategoryCircle extends StatelessWidget {
                   fontSize: 11,
                   height: 1.25,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? LimboColors.primary : LimboColors.textPrimary,
+                  color: selected ? LimboColors.black : LimboColors.textPrimary,
                 )),
               ),
             ],

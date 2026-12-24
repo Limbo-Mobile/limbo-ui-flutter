@@ -62,7 +62,7 @@ class _LimboFavoriteButtonState extends State<LimboFavoriteButton>
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded,
         size: widget.size,
-        color: widget.isFavorite ? LimboColors.error : LimboColors.icons,
+        color: widget.isFavorite ? LimboColors.error : LimboColors.black,
       ),
     );
     final surface = widget.onSurface ? LimboFavoriteButton.surfaceBuilder : null;

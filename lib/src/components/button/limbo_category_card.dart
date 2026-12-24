@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_colors.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_configuration.dart';
-import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
 
 /// A rectangular category tile — photo filling the card with the label on a
 /// translucent strip across the top (Limbo 2024 home design).
@@ -37,10 +36,10 @@ class LimboCategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = imageUrl;
     final placeholder = ColoredBox(
-      color: LimboTokens.brandWash,
+      color: LimboColors.backgroundObject,
       child: Icon(
         Icons.checkroom_outlined,
-        color: LimboColors.primary.withValues(alpha: 0.55),
+        color: LimboColors.darkGray,
         size: 26,
       ),
     );

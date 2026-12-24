@@ -18,7 +18,7 @@ class LimboSnack {
     final (icon, color) = switch (kind) {
       LimboSnackKind.success => (Icons.check_circle_rounded, LimboColors.success),
       LimboSnackKind.error => (Icons.error_rounded, LimboColors.error),
-      LimboSnackKind.info => (Icons.info_rounded, LimboColors.primary),
+      LimboSnackKind.info => (Icons.info_rounded, LimboColors.black),
     };
     final messenger = ScaffoldMessenger.of(context);
     messenger

@@ -46,7 +46,7 @@ class LimboTypography {
   static TextStyle get sectionTitle => LimboConfiguration().textStyle(TextStyle(
         fontSize: 24,
         fontWeight: FontWeight.w500,
-        color: LimboColors.primary,
+        color: LimboColors.black,
       ));
 
   /// Used in [LimboCategoryTitle]. 18sp, normal weight.

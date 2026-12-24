@@ -35,10 +35,10 @@ class LimboEmptyState extends StatelessWidget {
                 width: 84,
                 height: 84,
                 decoration: BoxDecoration(
-                  color: LimboTokens.brandWash,
+                  color: LimboColors.backgroundObject,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 38, color: LimboColors.primary),
+                child: Icon(icon, size: 38, color: LimboColors.black),
               ),
               const SizedBox(height: LimboTokens.s20),
               Text(

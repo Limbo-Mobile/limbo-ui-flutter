@@ -154,10 +154,10 @@ class _LimboFilterWidgetState extends State<LimboFilterWidget> {
                     SliderTheme(
                       data: SliderThemeData(
                         trackHeight: 2,
-                        activeTrackColor: LimboColors.primary,
+                        activeTrackColor: LimboColors.black,
                         inactiveTrackColor: LimboColors.lightGray,
                         thumbColor: LimboColors.white,
-                        overlayColor: LimboColors.primary.withValues(alpha: 0.12),
+                        overlayColor: LimboColors.black.withValues(alpha: 0.12),
                         rangeThumbShape: const RoundRangeSliderThumbShape(
                           enabledThumbRadius: 10,
                           elevation: 2,
@@ -178,9 +178,9 @@ class _LimboFilterWidgetState extends State<LimboFilterWidget> {
                 ),
               ),
               TabBar(
-                labelColor: LimboColors.primary,
+                labelColor: LimboColors.black,
                 unselectedLabelColor: LimboColors.black,
-                indicatorColor: LimboColors.primary,
+                indicatorColor: LimboColors.black,
                 dividerColor: LimboTokens.hairline,
                 splashFactory: NoSplash.splashFactory,
                 labelStyle:
@@ -272,8 +272,8 @@ class _FooterButton extends StatelessWidget {
           : OutlinedButton(
               onPressed: onTap,
               style: OutlinedButton.styleFrom(
-                foregroundColor: LimboColors.primary,
-                side: BorderSide(color: LimboColors.primary),
+                foregroundColor: LimboColors.black,
+                side: BorderSide(color: LimboColors.black),
                 shape: shape,
               ),
               child: text,
@@ -327,7 +327,7 @@ class LimboColorFilterGrid extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? LimboColors.primary : Colors.transparent,
+                    color: isSelected ? LimboColors.black : Colors.transparent,
                     width: 2,
                   ),
                 ),
@@ -411,11 +411,11 @@ class _FilterChip extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected
-              ? LimboColors.primary.withValues(alpha: 0.08)
+              ? LimboColors.black.withValues(alpha: 0.08)
               : LimboColors.white,
           borderRadius: BorderRadius.circular(LimboTokens.rSmall),
           border: Border.all(
-            color: selected ? LimboColors.primary : LimboColors.gray,
+            color: selected ? LimboColors.black : LimboColors.gray,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -424,7 +424,7 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? LimboColors.primary : LimboColors.black,
+            color: selected ? LimboColors.black : LimboColors.black,
           ),
         ),
       ),

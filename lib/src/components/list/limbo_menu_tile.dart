@@ -26,7 +26,7 @@ class LimboMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = destructive ? LimboColors.error : LimboColors.primary;
+    final accent = destructive ? LimboColors.error : LimboColors.black;
     return LimboPressable(
       onTap: onTap,
       child: Container(

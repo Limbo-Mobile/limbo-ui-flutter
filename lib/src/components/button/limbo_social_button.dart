@@ -52,7 +52,7 @@ class LimboSocialButton extends StatelessWidget {
               child: isLoading
                   ? CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      color: LimboColors.primary,
+                      color: LimboColors.darkerText,
                     )
                   : leading,
             ),

@@ -33,7 +33,7 @@ class LimboTimeline extends StatelessWidget {
       children: List.generate(steps.length, (i) {
         final step = steps[i];
         final isLast = i == steps.length - 1;
-        final color = step.done ? LimboColors.primary : LimboColors.gray;
+        final color = step.done ? LimboColors.black : LimboColors.gray;
         return LimboReveal(
           delay: LimboReveal.stagger(i),
           child: IntrinsicHeight(

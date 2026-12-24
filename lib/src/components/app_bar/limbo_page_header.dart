@@ -5,8 +5,8 @@ import 'package:limbo_ui_flutter/src/core/limbo_typography.dart';
 
 /// Header shared by app pages (tabs, checkout, payments...): large left-aligned
 /// [title], optional [leading] (e.g. [LimboBackButton]) and trailing [actions],
-/// with a hairline divider underneath. Fixed height so the divider sits at the
-/// same y on every page, and a plain surface, so it never tints on scroll.
+/// on a plain surface with no divider, so it never tints on scroll and blends
+/// into the page. Fixed height so titles sit at the same y on every page.
 ///
 /// It pads itself for the status bar; inside a parent that already applied the
 /// top safe area (the tab shell) that padding is simply zero.
@@ -41,9 +41,6 @@ class LimboPageHeader extends StatelessWidget {
           height: height,
           padding: EdgeInsets.only(
             left: leading == null ? LimboTokens.s16 : LimboTokens.s4,
-          ),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: LimboTokens.hairline)),
           ),
           child: Row(
             children: [

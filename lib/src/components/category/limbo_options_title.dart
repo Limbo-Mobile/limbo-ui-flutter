@@ -20,7 +20,7 @@ class LimboOptionsTitle extends StatelessWidget {
       children: [
         Expanded(
           child: Divider(
-            color: LimboColors.primary,
+            color: LimboColors.black,
             thickness: 1,
             indent: 15,
             endIndent: 15,
@@ -29,7 +29,7 @@ class LimboOptionsTitle extends StatelessWidget {
         Text(name, style: LimboTypography.sectionTitle, textAlign: TextAlign.center),
         Expanded(
           child: Divider(
-            color: LimboColors.primary,
+            color: LimboColors.black,
             thickness: 1,
             indent: 15,
             endIndent: 15,

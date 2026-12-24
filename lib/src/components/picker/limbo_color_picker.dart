@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_colors.dart';
 
 /// A horizontal scrolling color picker that highlights the selected index
-/// with a [LimboColors.primary] ring.
+/// with a [LimboColors.black] ring.
 ///
 /// [colors] is a list of maps with keys `"color"` (Color) and `"label"` (String).
 ///
@@ -51,7 +51,7 @@ class _LimboColorPickerState extends State<LimboColorPicker> {
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? LimboColors.primary
+                    ? LimboColors.black
                     : LimboColors.backgroundObjectBorder,
                 shape: BoxShape.circle,
               ),

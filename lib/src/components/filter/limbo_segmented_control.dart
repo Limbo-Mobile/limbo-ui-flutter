@@ -5,7 +5,7 @@ import 'package:limbo_ui_flutter/src/core/limbo_configuration.dart';
 /// A full-width segmented control with animated selection.
 ///
 /// Renders [options] as equal-width tap targets inside a rounded container.
-/// The selected segment is filled with [LimboColors.primary]; unselected
+/// The selected segment is filled with [LimboColors.black]; unselected
 /// segments are transparent.
 ///
 /// ```dart
@@ -49,12 +49,12 @@ class LimboSegmentedControl<T> extends StatelessWidget {
                 curve: Curves.easeInOut,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: isSelected ? LimboColors.primary : Colors.transparent,
+                  color: isSelected ? LimboColors.black : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: LimboColors.primary.withValues(alpha: 0.25),
+                            color: LimboColors.black.withValues(alpha: 0.25),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
