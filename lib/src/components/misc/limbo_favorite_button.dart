@@ -11,6 +11,9 @@ class LimboFavoriteButton extends StatefulWidget {
   final double size;
   final bool onSurface;
 
+  /// Lets the host app replace the [onSurface] disc with its own surface.
+  static Widget Function(Widget child)? surfaceBuilder;
+
   const LimboFavoriteButton({
     super.key,
     required this.isFavorite,
@@ -52,6 +55,17 @@ class _LimboFavoriteButtonState extends State<LimboFavoriteButton>
         weight: 80,
       ),
     ]).animate(_controller);
+    final icon = ScaleTransition(
+      scale: scale,
+      child: Icon(
+        widget.isFavorite
+            ? Icons.favorite_rounded
+            : Icons.favorite_border_rounded,
+        size: widget.size,
+        color: widget.isFavorite ? LimboColors.error : LimboColors.icons,
+      ),
+    );
+    final surface = widget.onSurface ? LimboFavoriteButton.surfaceBuilder : null;
     return Semantics(
       button: true,
       label: widget.isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos',
@@ -61,26 +75,19 @@ class _LimboFavoriteButtonState extends State<LimboFavoriteButton>
           HapticFeedback.lightImpact();
           widget.onToggle();
         },
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: widget.onSurface
-              ? BoxDecoration(
-                  color: LimboColors.white.withValues(alpha: 0.92),
-                  shape: BoxShape.circle,
-                  boxShadow: LimboTokens.shadowSoft,
-                )
-              : null,
-          child: ScaleTransition(
-            scale: scale,
-            child: Icon(
-              widget.isFavorite
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              size: widget.size,
-              color: widget.isFavorite ? LimboColors.error : LimboColors.icons,
-            ),
-          ),
-        ),
+        child: surface != null
+            ? surface(icon)
+            : Container(
+                padding: const EdgeInsets.all(8),
+                decoration: widget.onSurface
+                    ? BoxDecoration(
+                        color: LimboColors.white.withValues(alpha: 0.92),
+                        shape: BoxShape.circle,
+                        boxShadow: LimboTokens.shadowSoft,
+                      )
+                    : null,
+                child: icon,
+              ),
       ),
     );
   }
