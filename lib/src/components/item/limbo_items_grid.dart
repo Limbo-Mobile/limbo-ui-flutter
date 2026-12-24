@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:limbo_ui_flutter/src/components/feedback/limbo_skeleton.dart';
 import 'package:limbo_ui_flutter/src/components/item/limbo_item_card.dart';
+import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
 
 /// A configurable grid of [LimboItemCard] widgets.
 ///
@@ -26,6 +28,9 @@ class LimboItemsGrid extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final ScrollPhysics? physics;
 
+  /// Skeleton cards appended after the items, e.g. while more are loading.
+  final int placeholderCount;
+
   const LimboItemsGrid({
     super.key,
     required this.items,
@@ -37,6 +42,7 @@ class LimboItemsGrid extends StatelessWidget {
     this.itemHeight = 320,
     this.padding = const EdgeInsets.symmetric(vertical: 10),
     this.physics,
+    this.placeholderCount = 0,
   });
 
   @override
@@ -49,9 +55,12 @@ class LimboItemsGrid extends StatelessWidget {
         crossAxisSpacing: crossAxisSpacing,
         mainAxisExtent: itemHeight,
       ),
-      itemCount: items.length,
+      itemCount: items.length + placeholderCount,
       padding: padding,
       itemBuilder: (context, index) {
+        if (index >= items.length) {
+          return LimboSkeleton(height: itemHeight, radius: LimboTokens.rMedium);
+        }
         return LimboItemCard(
           item: items[index],
           onTap: () => onItemTap?.call(items[index]),
