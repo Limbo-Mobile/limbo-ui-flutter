@@ -39,6 +39,7 @@ void main() {
     await _pump(tester, _item(discount: 0.38, tags: true));
 
     expect(find.text('S/ 124.00', findRichText: true), findsOneWidget);
+    expect(find.text('S/ 200.00'), findsOneWidget);
     expect(find.text('38% OFF'), findsOneWidget);
     expect(find.text('Envío gratis'), findsOneWidget);
     expect(find.text('Nuevo'), findsOneWidget);
@@ -49,6 +50,7 @@ void main() {
     await _pump(tester, _item());
 
     expect(find.textContaining('OFF'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Antes')), findsNothing);
     expect(find.text('Envío gratis'), findsNothing);
     expect(find.text('Nuevo'), findsNothing);
   });

@@ -48,7 +48,8 @@ class LimboItemData {
 }
 
 /// E-commerce product card: image with the available colours over it, name,
-/// store, final price with its discount, and shipping / novelty tags.
+/// store, final price with its discount and the previous price, and shipping /
+/// novelty tags.
 ///
 /// ```dart
 /// LimboItemCard(
@@ -167,12 +168,13 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasTags = item.freeShipping || item.isNew;
     final scaler = MediaQuery.textScalerOf(context);
-    // Room for a one-line name plus the tags row, so neighbouring cards stay
-    // aligned whether they have tags or not.
+    // Room for a one-line name, the previous price and the tags row, so
+    // neighbouring cards stay aligned whether they have them or not.
     final minHeight = _lineHeight *
             (scaler.scale(_nameSize) +
                 scaler.scale(_storeSize) +
                 scaler.scale(_Price.size) +
+                scaler.scale(_OldPrice.size) +
                 scaler.scale(_Tag.size)) +
         _Tag.verticalPadding * 2 +
         12;
@@ -226,6 +228,7 @@ class _Details extends StatelessWidget {
               ],
             ],
           ),
+          if (item.discount > 0) _OldPrice(price: item.price),
           if (hasTags) ...[
             const SizedBox(height: 6),
             Wrap(
@@ -315,6 +318,33 @@ class _Price extends StatelessWidget {
         height: _Details._lineHeight,
         fontWeight: FontWeight.w700,
         color: LimboColors.black,
+      )),
+    );
+  }
+}
+
+/// Price before the discount, struck through.
+class _OldPrice extends StatelessWidget {
+  final double price;
+
+  static const double size = 12;
+
+  const _OldPrice({required this.price});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = 'S/ ${price.toStringAsFixed(2)}';
+    return Text(
+      text,
+      maxLines: 1,
+      semanticsLabel: 'Antes $text',
+      style: LimboConfiguration().textStyle(TextStyle(
+        fontSize: size,
+        height: _Details._lineHeight,
+        fontWeight: FontWeight.w400,
+        color: LimboColors.textSecondary,
+        decoration: TextDecoration.lineThrough,
+        decorationColor: LimboColors.textSecondary,
       )),
     );
   }

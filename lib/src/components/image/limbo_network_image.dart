@@ -20,6 +20,9 @@ class LimboNetworkImage extends StatelessWidget {
   final Object? heroTag;
   final IconData errorIcon;
 
+  /// Shown when there is no photo or it fails, instead of [errorIcon].
+  final Widget? fallback;
+
   const LimboNetworkImage(
     this.url, {
     super.key,
@@ -30,9 +33,12 @@ class LimboNetworkImage extends StatelessWidget {
     this.cacheWidth,
     this.heroTag,
     this.errorIcon = Icons.image_not_supported_outlined,
+    this.fallback,
   });
 
-  Widget _placeholder() => Container(
+  Widget _placeholder() =>
+      fallback ??
+      Container(
         width: width,
         height: height,
         color: LimboColors.backgroundObject,
@@ -59,26 +65,25 @@ class LimboNetworkImage extends StatelessWidget {
       gaplessPlayback: true,
       frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
         if (wasSynchronouslyLoaded) return child;
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: LimboTokens.base,
-          curve: LimboTokens.emphasized,
-          child: child,
-        );
-      },
-      loadingBuilder: (context, child, progress) {
-        if (progress == null) return child;
+        // The shimmer covers the whole wait, from the request to the decoded
+        // first frame, and the photo fades in over the page.
         return Stack(
           fit: StackFit.passthrough,
           children: [
-            Positioned.fill(
-              child: LimboSkeleton(
-                width: width,
-                height: height ?? double.infinity,
-                radius: 0,
+            if (frame == null)
+              Positioned.fill(
+                child: LimboSkeleton(
+                  width: width,
+                  height: height ?? double.infinity,
+                  radius: 0,
+                ),
               ),
+            AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: LimboTokens.base,
+              curve: LimboTokens.emphasized,
+              child: child,
             ),
-            Opacity(opacity: 0, child: child),
           ],
         );
       },

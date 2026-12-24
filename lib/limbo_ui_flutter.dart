@@ -47,6 +47,7 @@ export 'src/components/category/limbo_order_widget.dart';
 
 // ── Item ──────────────────────────────────────────────────────────────────────
 export 'src/components/item/limbo_item_card.dart';
+export 'src/components/item/limbo_item_card_skeleton.dart';
 export 'src/components/item/limbo_items_grid.dart';
 
 // ── Filter ────────────────────────────────────────────────────────────────────
@@ -62,6 +63,7 @@ export 'src/components/search/limbo_search_widget.dart';
 export 'src/core/limbo_tokens.dart';
 export 'src/components/motion/limbo_pressable.dart';
 export 'src/components/motion/limbo_reveal.dart';
+export 'src/components/motion/limbo_state_switcher.dart';
 export 'src/components/feedback/limbo_skeleton.dart';
 export 'src/components/feedback/limbo_empty_state.dart';
 export 'src/components/feedback/limbo_snack.dart';

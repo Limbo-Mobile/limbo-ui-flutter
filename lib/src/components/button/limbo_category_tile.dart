@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:limbo_ui_flutter/src/components/image/limbo_network_image.dart';
 import 'package:limbo_ui_flutter/src/components/motion/limbo_pressable.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_colors.dart';
 import 'package:limbo_ui_flutter/src/core/limbo_configuration.dart';
@@ -40,10 +41,9 @@ class LimboCategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final url = imageUrl;
     final radius = BorderRadius.circular(LimboTokens.s16);
 
-    Widget fallback() => DecoratedBox(
+    final fallback = DecoratedBox(
           decoration: BoxDecoration(
             color: LimboColors.backgroundObject,
             borderRadius: radius,
@@ -88,14 +88,15 @@ class LimboCategoryTile extends StatelessWidget {
                       .withValues(alpha: selected ? 0.14 : 0),
                   borderRadius: radius,
                 ),
-                child: (url == null || url.isEmpty)
-                    ? fallback()
-                    : Image.network(
-                        url,
-                        fit: BoxFit.contain,
-                        cacheWidth: (width * 3).round(),
-                        errorBuilder: (_, __, ___) => fallback(),
-                      ),
+                child: LimboNetworkImage(
+                  imageUrl ?? '',
+                  fit: BoxFit.contain,
+                  width: width,
+                  height: width,
+                  borderRadius: LimboTokens.s12,
+                  cacheWidth: (width * 3).round(),
+                  fallback: fallback,
+                ),
               ),
               const SizedBox(height: LimboTokens.s8),
               Text(

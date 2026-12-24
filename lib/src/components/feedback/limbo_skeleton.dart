@@ -35,7 +35,11 @@ class _LimboSkeletonState extends State<LimboSkeleton>
 
   @override
   Widget build(BuildContext context) {
-    final base = LimboColors.backgroundObject;
+    // A step darker than the grey page background, so it shows on it too.
+    final base = Color.alphaBlend(
+      LimboColors.black.withValues(alpha: 0.05),
+      LimboColors.backgroundObject,
+    );
     final highlight = LimboColors.white;
     return AnimatedBuilder(
       animation: _controller,

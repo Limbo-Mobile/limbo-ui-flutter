@@ -12,6 +12,6 @@ void main() {
       ),
     );
 
-    expect(find.byType(LimboSkeleton), findsNWidgets(2));
+    expect(find.byType(LimboItemCardSkeleton), findsNWidgets(2));
   });
 }

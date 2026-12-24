@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:limbo_ui_flutter/src/components/feedback/limbo_skeleton.dart';
 import 'package:limbo_ui_flutter/src/components/item/limbo_item_card.dart';
-import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
+import 'package:limbo_ui_flutter/src/components/item/limbo_item_card_skeleton.dart';
+import 'package:limbo_ui_flutter/src/components/motion/limbo_reveal.dart';
 
 /// A configurable grid of [LimboItemCard] widgets.
+///
+/// The first cards cascade in when the grid appears; the ones reached by
+/// scrolling show at once.
 ///
 /// All layout parameters have sensible defaults but can be overridden.
 ///
@@ -12,10 +15,10 @@ import 'package:limbo_ui_flutter/src/core/limbo_tokens.dart';
 ///   items: myItems,
 ///   onItemTap: (item) => context.push('/details', extra: item),
 ///   crossAxisCount: 2,
-///   itemHeight: 290,
+///   itemHeight: 306,
 /// )
 /// ```
-class LimboItemsGrid extends StatelessWidget {
+class LimboItemsGrid extends StatefulWidget {
   final List<LimboItemData> items;
   final void Function(LimboItemData item)? onItemTap;
 
@@ -31,7 +34,7 @@ class LimboItemsGrid extends StatelessWidget {
   /// Skeleton cards appended after the items, e.g. while more are loading.
   final int placeholderCount;
 
-  static const double defaultItemHeight = 290;
+  static const double defaultItemHeight = 306;
   static const double defaultSpacing = 8;
 
   const LimboItemsGrid({
@@ -49,27 +52,42 @@ class LimboItemsGrid extends StatelessWidget {
   });
 
   @override
+  State<LimboItemsGrid> createState() => _LimboItemsGridState();
+}
+
+class _LimboItemsGridState extends State<LimboItemsGrid> {
+  /// Cards on screen when the grid opens.
+  static const int _cascade = 6;
+
+  final Set<int> _shown = {};
+
+  @override
   Widget build(BuildContext context) {
+    final items = widget.items;
+
     return GridView.builder(
-      physics: physics,
+      physics: widget.physics,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        mainAxisSpacing: mainAxisSpacing,
-        crossAxisSpacing: crossAxisSpacing,
-        mainAxisExtent: itemHeight,
+        crossAxisCount: widget.crossAxisCount,
+        mainAxisSpacing: widget.mainAxisSpacing,
+        crossAxisSpacing: widget.crossAxisSpacing,
+        mainAxisExtent: widget.itemHeight,
       ),
-      itemCount: items.length + placeholderCount,
-      padding: padding,
+      itemCount: items.length + widget.placeholderCount,
+      padding: widget.padding,
       itemBuilder: (context, index) {
-        if (index >= items.length) {
-          return LimboSkeleton(height: itemHeight, radius: LimboTokens.rMedium);
-        }
-        return LimboItemCard(
-          item: items[index],
-          onTap: () => onItemTap?.call(items[index]),
-          onFavoriteToggle: onFavoriteToggle == null
-              ? null
-              : () => onFavoriteToggle!(items[index]),
+        if (index >= items.length) return const LimboItemCardSkeleton();
+        return LimboReveal(
+          // Once per position, so scrolling back up does not replay it.
+          animate: index < _cascade && _shown.add(index),
+          delay: LimboReveal.stagger(index),
+          child: LimboItemCard(
+            item: items[index],
+            onTap: () => widget.onItemTap?.call(items[index]),
+            onFavoriteToggle: widget.onFavoriteToggle == null
+                ? null
+                : () => widget.onFavoriteToggle!(items[index]),
+          ),
         );
       },
     );
