@@ -43,12 +43,11 @@ class LimboCategoryCircle extends StatelessWidget {
       child: Center(
         child: Text(
           initial,
-          style: TextStyle(
-            fontFamily: LimboConfiguration().fontFamily,
+          style: LimboConfiguration().textStyle(TextStyle(
             fontSize: size * 0.38,
             fontWeight: FontWeight.w700,
             color: LimboColors.primary.withValues(alpha: 0.7),
-          ),
+          )),
         ),
       ),
     );
@@ -100,13 +99,12 @@ class LimboCategoryCircle extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: LimboConfiguration().fontFamily,
+                style: LimboConfiguration().textStyle(TextStyle(
                   fontSize: 11,
                   height: 1.25,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? LimboColors.primary : LimboColors.textPrimary,
-                ),
+                )),
               ),
             ],
           ),

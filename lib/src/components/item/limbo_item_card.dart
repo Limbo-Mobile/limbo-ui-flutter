@@ -134,12 +134,11 @@ class LimboItemCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
                   item.storeName,
-                  style: TextStyle(
-                    fontFamily: LimboConfiguration().fontFamily,
+                  style: LimboConfiguration().textStyle(const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: Colors.black,
-                  ),
+                  )),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -150,11 +149,10 @@ class LimboItemCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
                 item.productName,
-                style: TextStyle(
-                  fontFamily: LimboConfiguration().fontFamily,
+                style: LimboConfiguration().textStyle(const TextStyle(
                   fontSize: 13,
-                  color: const Color(0xFF555555),
-                ),
+                  color: Color(0xFF555555),
+                )),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -183,11 +181,10 @@ class LimboItemCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  style: TextStyle(
-                    fontFamily: LimboConfiguration().fontFamily,
+                  style: LimboConfiguration().textStyle(const TextStyle(
                     fontSize: 10,
-                    color: const Color(0xFF828282),
-                  ),
+                    color: Color(0xFF828282),
+                  )),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -242,11 +239,10 @@ class _ColorSwatches extends StatelessWidget {
             if (hidden > 0)
               Text(
                 '+$hidden',
-                style: TextStyle(
-                  fontFamily: LimboConfiguration().fontFamily,
+                style: LimboConfiguration().textStyle(const TextStyle(
                   fontSize: 10,
-                  color: const Color(0xFF828282),
-                ),
+                  color: Color(0xFF828282),
+                )),
               ),
           ],
         ),
@@ -265,12 +261,11 @@ class _PriceDisplay extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Text(
         'S/.${price.toStringAsFixed(2)}',
-        style: TextStyle(
-          fontFamily: LimboConfiguration().fontFamily,
+        style: LimboConfiguration().textStyle(const TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: const Color(0xFFE60000), // Figma red
-        ),
+          color: Color(0xFFE60000), // Figma red
+        )),
       ),
     );
   }
@@ -291,23 +286,21 @@ class _DiscountedPriceDisplay extends StatelessWidget {
         children: [
           Text(
             'S/.${discounted.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontFamily: LimboConfiguration().fontFamily,
+            style: LimboConfiguration().textStyle(const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFFE60000),
-            ),
+              color: Color(0xFFE60000),
+            )),
           ),
           const SizedBox(width: 8),
           Text(
             'S/.${item.price.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontFamily: LimboConfiguration().fontFamily,
+            style: LimboConfiguration().textStyle(const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF999999),
+              color: Color(0xFF999999),
               decoration: TextDecoration.lineThrough,
-            ),
+            )),
           ),
         ],
       ),

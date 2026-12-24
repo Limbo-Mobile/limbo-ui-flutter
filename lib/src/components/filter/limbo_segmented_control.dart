@@ -64,13 +64,12 @@ class LimboSegmentedControl<T> extends StatelessWidget {
                 child: Text(
                   labelOf(option),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: LimboConfiguration().fontFamily,
+                  style: LimboConfiguration().textStyle(TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                     color: isSelected ? Colors.white : LimboColors.darkGray,
                     height: 1.4,
-                  ),
+                  )),
                 ),
               ),
             ),

@@ -95,12 +95,11 @@ class LimboCategoryCard extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: LimboConfiguration().fontFamily,
+                      style: LimboConfiguration().textStyle(TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                         color: LimboColors.textPrimary,
-                      ),
+                      )),
                     ),
                   ),
                 ),

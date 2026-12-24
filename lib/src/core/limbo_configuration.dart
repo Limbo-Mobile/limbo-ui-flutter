@@ -25,6 +25,11 @@ class LimboConfiguration with ChangeNotifier {
   String? _fontFamilyFallback;
 
   // Colors config
+  /// Resolves a style to a concrete font, e.g.
+  /// `(s) => GoogleFonts.manrope(textStyle: s)`. Needed for fonts that register
+  /// one family per weight, where [fontFamily] alone does not resolve.
+  TextStyle Function(TextStyle style)? _fontBuilder;
+
   Color primaryColor = const Color(0xFFEC6A61);
   Color secondaryColor = const Color(0xFFD4524A);
   Color backgroundApp = const Color(0xFFFFFFFF);
@@ -53,10 +58,12 @@ class LimboConfiguration with ChangeNotifier {
   void init({
     String fontFamily = 'Poppins',
     String? fontFamilyFallback,
+    TextStyle Function(TextStyle style)? fontBuilder,
     Map<String, dynamic>? colorsJson,
   }) {
     _fontFamily = fontFamily;
     _fontFamilyFallback = fontFamilyFallback;
+    _fontBuilder = fontBuilder;
 
     if (colorsJson != null) {
       final Map<String, dynamic> data = (colorsJson['data'] is Map<String, dynamic>)
@@ -91,10 +98,20 @@ class LimboConfiguration with ChangeNotifier {
   /// The currently configured font family fallback.
   String? get fontFamilyFallback => _fontFamilyFallback;
 
+  /// Applies the configured font to [style].
+  TextStyle textStyle(TextStyle style) =>
+      _fontBuilder?.call(style) ??
+      style.copyWith(
+        fontFamily: _fontFamily,
+        fontFamilyFallback:
+            _fontFamilyFallback == null ? null : [_fontFamilyFallback!],
+      );
+
   /// Configure typography with custom font family at runtime
   void setTypography({required String fontFamily, String? fontFamilyFallback}) {
     _fontFamily = fontFamily;
     _fontFamilyFallback = fontFamilyFallback;
+    _fontBuilder = null;
     notifyListeners();
   }
 
