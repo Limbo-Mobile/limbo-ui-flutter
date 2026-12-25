@@ -39,6 +39,27 @@ class LimboCategoryTile extends StatelessWidget {
     this.width = 80,
   });
 
+  /// A single word shrinks to fit instead of breaking in the middle.
+  Widget _label(BuildContext context) {
+    final isOneWord = !label.trim().contains(' ');
+    final text = Text(
+      label,
+      maxLines: isOneWord ? 1 : 2,
+      overflow: isOneWord ? null : TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      // Past this, a long word no longer fits the narrow tile.
+      textScaler:
+          MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25),
+      style: LimboConfiguration().textStyle(TextStyle(
+        fontSize: 12,
+        height: 1.25,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        color: selected ? LimboColors.primary : LimboColors.textPrimary,
+      )),
+    );
+    return isOneWord ? FittedBox(fit: BoxFit.scaleDown, child: text) : text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(LimboTokens.s16);
@@ -99,19 +120,7 @@ class LimboCategoryTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: LimboTokens.s8),
-              Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: LimboConfiguration().textStyle(TextStyle(
-                  fontSize: 12,
-                  height: 1.25,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color:
-                      selected ? LimboColors.primary : LimboColors.textPrimary,
-                )),
-              ),
+              _label(context),
             ],
           ),
         ),
