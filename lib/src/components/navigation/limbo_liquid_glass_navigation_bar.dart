@@ -30,6 +30,9 @@ class LimboLiquidGlassNavigationBar extends StatefulWidget {
   final double height;
   final double itemWidth;
 
+  /// Shrinks the whole bar, for example while the page scrolls down.
+  final bool compact;
+
   const LimboLiquidGlassNavigationBar({
     super.key,
     required this.items,
@@ -40,6 +43,7 @@ class LimboLiquidGlassNavigationBar extends StatefulWidget {
     this.surfaceColor,
     this.height = 68,
     this.itemWidth = 72,
+    this.compact = false,
   });
 
   @override
@@ -65,63 +69,70 @@ class _LimboLiquidGlassNavigationBarState
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragDown: (details) {
-            _selectFromDx(details.localPosition.dx, constraints.maxWidth);
-          },
-          onHorizontalDragUpdate: (details) {
-            _selectFromDx(details.localPosition.dx, constraints.maxWidth);
-          },
-          child: ClipRRect(
-            borderRadius: radius,
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: LimboColors.white.withValues(alpha: 0.54),
-                  borderRadius: radius,
-                  border: Border.all(
-                    color: LimboColors.white.withValues(alpha: 0.78),
-                    width: 1.2,
-                  ),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      LimboColors.white.withValues(alpha: 0.9),
-                      LimboColors.white.withValues(alpha: 0.44),
-                      surface.withValues(alpha: 0.68),
+        return AnimatedScale(
+          scale: widget.compact ? 0.8 : 1,
+          alignment: Alignment.bottomCenter,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragDown: (details) {
+              _selectFromDx(details.localPosition.dx, constraints.maxWidth);
+            },
+            onHorizontalDragUpdate: (details) {
+              _selectFromDx(details.localPosition.dx, constraints.maxWidth);
+            },
+            child: ClipRRect(
+              borderRadius: radius,
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: LimboColors.white.withValues(alpha: 0.54),
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: LimboColors.white.withValues(alpha: 0.78),
+                      width: 1.2,
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        LimboColors.white.withValues(alpha: 0.9),
+                        LimboColors.white.withValues(alpha: 0.44),
+                        surface.withValues(alpha: 0.68),
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: LimboColors.black.withValues(alpha: 0.16),
+                        offset: const Offset(0, 16),
+                        blurRadius: 32,
+                      ),
+                      BoxShadow(
+                        color: LimboColors.white.withValues(alpha: 0.72),
+                        offset: const Offset(-2, -2),
+                        blurRadius: 9,
+                      ),
                     ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: LimboColors.black.withValues(alpha: 0.16),
-                      offset: const Offset(0, 16),
-                      blurRadius: 32,
-                    ),
-                    BoxShadow(
-                      color: LimboColors.white.withValues(alpha: 0.72),
-                      offset: const Offset(-2, -2),
-                      blurRadius: 9,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    for (var index = 0; index < widget.items.length; index++)
-                      _LimboLiquidGlassNavButton(
-                        item: widget.items[index],
-                        isSelected: widget.selectedIndex == index,
-                        activeColor: widget.activeColor ?? LimboColors.primary,
-                        inactiveColor:
-                            widget.inactiveColor ?? LimboColors.darkerText,
-                        width: widget.itemWidth,
-                        onTap: () => widget.onChanged(index),
-                      ),
-                  ],
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      for (var index = 0; index < widget.items.length; index++)
+                        _LimboLiquidGlassNavButton(
+                          item: widget.items[index],
+                          isSelected: widget.selectedIndex == index,
+                          activeColor:
+                              widget.activeColor ?? LimboColors.primary,
+                          inactiveColor:
+                              widget.inactiveColor ?? LimboColors.darkerText,
+                          width: widget.itemWidth,
+                          onTap: () => widget.onChanged(index),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
