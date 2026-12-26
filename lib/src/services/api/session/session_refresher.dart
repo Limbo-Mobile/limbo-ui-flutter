@@ -30,6 +30,7 @@ class SessionRefresher {
   final String path;
 
   Future<RefreshOutcome>? _inFlight;
+  int? _inFlightSession;
 
   SessionRefresher({
     required Dio dio,
@@ -41,9 +42,19 @@ class SessionRefresher {
   /// Whether [requestPath] is the refresh endpoint (never refresh for it).
   bool isRefreshPath(String requestPath) => requestPath.endsWith(path);
 
-  Future<RefreshOutcome> refresh() => _inFlight ??= _doRefresh().whenComplete(
-        () => _inFlight = null,
-      );
+  /// [RefreshOutcome.unavailable] also covers a session that ended or changed
+  /// while the request was on its way: its answer is discarded.
+  Future<RefreshOutcome> refresh() {
+    final session = _store.generation;
+    final pending = _inFlight;
+    if (pending != null && _inFlightSession == session) return pending;
+    late final Future<RefreshOutcome> started;
+    started = _doRefresh(session).whenComplete(() {
+      if (identical(_inFlight, started)) _inFlight = null;
+    });
+    _inFlightSession = session;
+    return _inFlight = started;
+  }
 
   /// Refreshes only when the access token expires within [threshold].
   /// Returns `null` when no refresh was needed.
@@ -54,8 +65,9 @@ class SessionRefresher {
     return refresh();
   }
 
-  Future<RefreshOutcome> _doRefresh() async {
+  Future<RefreshOutcome> _doRefresh(int session) async {
     final refreshToken = await _store.readRefreshToken();
+    if (session != _store.generation) return RefreshOutcome.unavailable;
     if (refreshToken == null || refreshToken.isEmpty) {
       return RefreshOutcome.invalid;
     }
@@ -79,13 +91,15 @@ class SessionRefresher {
       if (payload == null || payload['token'] is! String) {
         return RefreshOutcome.unavailable;
       }
-      await _store.saveFromPayload(payload);
-      return RefreshOutcome.refreshed;
+      return await _store.rotate(payload, session)
+          ? RefreshOutcome.refreshed
+          : RefreshOutcome.unavailable;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
       if (status == 401 || status == 403 || status == 422) {
-        await _store.clear();
-        return RefreshOutcome.invalid;
+        return await _store.clearIf(session)
+            ? RefreshOutcome.invalid
+            : RefreshOutcome.unavailable;
       }
       return RefreshOutcome.unavailable;
     }

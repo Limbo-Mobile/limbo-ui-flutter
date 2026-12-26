@@ -1,18 +1,13 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../interceptors/auth_interceptor.dart';
 import '../models/api_exception.dart';
 import '../utils/api_error_handler.dart';
 import '../utils/api_response_handler.dart';
 
 class HttpRepository {
   final Dio _dio;
-  final FlutterSecureStorage _storage;
 
-  HttpRepository({
-    required Dio dio,
-    FlutterSecureStorage? storage,
-  })  : _dio = dio,
-        _storage = storage ?? const FlutterSecureStorage();
+  HttpRepository({required Dio dio}) : _dio = dio;
 
   Future<Map<String, dynamic>> get(
     String path, {
@@ -20,7 +15,7 @@ class HttpRepository {
     bool requiresAuth = true,
   }) async {
     try {
-      final options = await _buildOptions(requiresAuth: requiresAuth);
+      final options = _buildOptions(requiresAuth: requiresAuth);
       final response = await _dio.get(
         path,
         queryParameters: queryParameters,
@@ -40,7 +35,7 @@ class HttpRepository {
     bool requiresAuth = true,
   }) async {
     try {
-      final options = await _buildOptions(requiresAuth: requiresAuth);
+      final options = _buildOptions(requiresAuth: requiresAuth);
       final response = await _dio.post(path, data: body, options: options);
       return ApiResponseHandler.handle(response.data, response.statusCode!);
     } on DioException catch (e) {
@@ -56,7 +51,7 @@ class HttpRepository {
     bool requiresAuth = true,
   }) async {
     try {
-      final options = await _buildOptions(requiresAuth: requiresAuth);
+      final options = _buildOptions(requiresAuth: requiresAuth);
       final response = await _dio.put(path, data: body, options: options);
       return ApiResponseHandler.handle(response.data, response.statusCode!);
     } on DioException catch (e) {
@@ -72,7 +67,7 @@ class HttpRepository {
     bool requiresAuth = true,
   }) async {
     try {
-      final options = await _buildOptions(requiresAuth: requiresAuth);
+      final options = _buildOptions(requiresAuth: requiresAuth);
       final response = await _dio.patch(path, data: body, options: options);
       return ApiResponseHandler.handle(response.data, response.statusCode!);
     } on DioException catch (e) {
@@ -88,7 +83,7 @@ class HttpRepository {
     bool requiresAuth = true,
   }) async {
     try {
-      final options = await _buildOptions(requiresAuth: requiresAuth);
+      final options = _buildOptions(requiresAuth: requiresAuth);
       final response = await _dio.delete(path, data: body, options: options);
       return ApiResponseHandler.handle(response.data, response.statusCode!);
     } on DioException catch (e) {
@@ -98,19 +93,13 @@ class HttpRepository {
     }
   }
 
-  Future<Options> _buildOptions({bool requiresAuth = true}) async {
-    final headers = <String, dynamic>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-
-    if (requiresAuth) {
-      final token = await _storage.read(key: 'token');
-      if (token != null && token.isNotEmpty) {
-        headers['Authorization'] = 'Bearer $token';
-      }
-    }
-
-    return Options(headers: headers);
-  }
+  /// The token itself is added by `AuthInterceptor`, the only reader of the
+  /// session; this only says whether the call may carry it.
+  Options _buildOptions({required bool requiresAuth}) => Options(
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        extra: {AuthInterceptor.requiresAuthKey: requiresAuth},
+      );
 }

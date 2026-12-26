@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import '../models/api_exception.dart';
 import '../models/multipart_file_data.dart';
 import '../utils/api_error_handler.dart';
-import '../utils/api_logger.dart';
 import '../utils/api_response_handler.dart';
 
 class MultipartRepository {
@@ -28,8 +27,6 @@ class MultipartRepository {
           await MultipartFile.fromFile(file.filePath),
         ),
       );
-
-      ApiLogger.logFormData(formData);
 
       final response = await _dio.post(
         path,
@@ -65,8 +62,6 @@ class MultipartRepository {
           ),
         );
       }
-
-      ApiLogger.logFormData(formData);
 
       final response = await _dio.post(
         path,

@@ -11,7 +11,10 @@ import '../session/session_store.dart';
 /// Without a [refresher] it keeps the legacy behavior: any 401 on an
 /// authenticated request calls [onTokenExpired].
 class AuthInterceptor extends Interceptor {
+  /// `Options.extra` flag: `false` sends the request anonymously.
+  static const String requiresAuthKey = 'limbo_requires_auth';
   static const String _retriedKey = 'limbo_auth_retried';
+  static const String _sessionKey = 'limbo_auth_session';
 
   final SessionStore _session;
   final SessionRefresher? refresher;
@@ -42,12 +45,29 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await _session.readAccessToken();
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
+    // Remembered so a late 401 never acts on a session started afterwards.
+    options.extra.putIfAbsent(_sessionKey, () => _session.generation);
+    if (options.extra[requiresAuthKey] != false && _isApiOrigin(options)) {
+      final token = await _session.readAccessToken();
+      if (token != null && token.isNotEmpty) {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
     }
     super.onRequest(options, handler);
   }
+
+  /// The token only travels to the configured API.
+  bool _isApiOrigin(RequestOptions options) {
+    final base = Uri.tryParse(options.baseUrl);
+    final target = options.uri;
+    return base != null &&
+        target.scheme == base.scheme &&
+        target.host == base.host &&
+        target.port == base.port;
+  }
+
+  bool _isStale(RequestOptions request) =>
+      request.extra[_sessionKey] != _session.generation;
 
   @override
   Future<void> onError(
@@ -58,7 +78,10 @@ class AuthInterceptor extends Interceptor {
     final isUnauthorized = err.response?.statusCode == 401;
     final wasAuthenticated = request.headers['Authorization'] != null;
 
-    if (!isUnauthorized || !wasAuthenticated || _shouldSkip(request.path)) {
+    if (!isUnauthorized ||
+        !wasAuthenticated ||
+        _shouldSkip(request.path) ||
+        _isStale(request)) {
       return super.onError(err, handler);
     }
 
@@ -76,8 +99,12 @@ class AuthInterceptor extends Interceptor {
     }
 
     final outcome = await refresher.refresh();
+
     switch (outcome) {
       case RefreshOutcome.refreshed:
+        // Signed out or into another account meanwhile: replaying the request
+        // would run it with the wrong identity.
+        if (_isStale(request)) return super.onError(err, handler);
         try {
           final token = await _session.readAccessToken();
           final retry = await dio.fetch<dynamic>(_cloneForRetry(request, token));
